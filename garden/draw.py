@@ -20,7 +20,7 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 INK, PAPER, ORANGE, BLUE = "#141413", "#FAF9F5", "#D97757", "#6A9BCC"
 SUB = "One plant per month. The busier the month, the taller it grows."
 CSS = (
-    "@keyframes grow{0%{transform:scale(0)}9%{transform:scale(1.05)}12%,93%{transform:scale(1)}100%{transform:scale(0)}}"
+    "@keyframes grow{0%{transform:scale(.3)}9%{transform:scale(1.05)}12%,93%{transform:scale(1)}100%{transform:scale(.3)}}"
     ".pl{animation:grow 15s ease-in-out infinite both}"
     "@media (prefers-reduced-motion:reduce){.pl{animation:none}}"
 )
@@ -131,7 +131,8 @@ class Pen:
         self.ink([(x, y), (x + s * l * .4, y - l * .24), (x + s * l * .78, y - l * .5)], 2.6)
 
     def plant(self, x, ground, share, top, k):
-        """share: this month's contributions as a part of the busiest month's."""
+        """share: 0 for an empty month to 1 for the busiest. A square root of the count, so one
+        very busy month does not flatten the others."""
         height = (34 + share * 122) * k
         sway = self.random.uniform(-4, 4)
         stem = lambda t: (x + sway * math.sin(t * math.pi), ground - height * t)
@@ -196,7 +197,7 @@ def garden(total, months, phone):
     for i, (month, c) in enumerate(months):
         ground = grounds[i // per_row]
         x = margin + (width - 2 * margin) / per_row * (i % per_row + .5)
-        pen.plant(x, ground, c / most, i == best and c > 0, k)
+        pen.plant(x, ground, math.sqrt(c / most), i == best and c > 0, k)
         art += f'<g class="pl" style="transform-origin:{num(x)}px {num(ground)}px;animation-delay:{i * .22:.2f}s">{pen.take()}</g>'
         text.write("month", 15, [MONTHS[month]], x, ground + 29, centre=True)
     for g in grounds:
