@@ -21,8 +21,10 @@ INK, PAPER, ORANGE, BLUE = "#141413", "#FAF9F5", "#D97757", "#6A9BCC"
 SUB = "One plant per month. The busier the month, the taller it grows."
 CSS = (
     "@keyframes grow{0%{transform:scale(.3)}9%{transform:scale(1.05)}12%,93%{transform:scale(1)}100%{transform:scale(.3)}}"
+    "@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}"
     ".pl{animation:grow 15s ease-in-out infinite both}"
-    "@media (prefers-reduced-motion:reduce){.pl{animation:none}}"
+    ".sw{transform-origin:inherit;animation:sway 2.6s ease-in-out infinite alternate}"
+    "@media (prefers-reduced-motion:reduce){.pl,.sw{animation:none}}"
 )
 
 
@@ -198,7 +200,9 @@ def garden(total, months, phone):
         ground = grounds[i // per_row]
         x = margin + (width - 2 * margin) / per_row * (i % per_row + .5)
         pen.plant(x, ground, math.sqrt(c / most), i == best and c > 0, k)
-        art += f'<g class="pl" style="transform-origin:{num(x)}px {num(ground)}px;animation-delay:{i * .22:.2f}s">{pen.take()}</g>'
+        art += f'<g class="pl" style="transform-origin:{num(x)}px {num(ground)}px;animation-delay:{i * .22:.2f}s">'
+        # the breeze passes from left to right
+        art += f'<g class="sw" style="animation-delay:{i * .3 - 5.2:.2f}s">{pen.take()}</g></g>'
         text.write("month", 15, [MONTHS[month]], x, ground + 29, centre=True)
     for g in grounds:
         pen.ink([(margin + 2, g + 1), (width * .3, g + 3), (width * .6, g), (width - margin - 2, g + 2)], 6)
